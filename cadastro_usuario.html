@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="estilos/style.css">
+<script src="scripts/script.js"></script>
+<title>Cadastro de Sistema — Biblioteca SENAI SAPUCAÍ</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --azul:        #0047BB;
+    --azul-esc:    #003087;
+    --azul-medio:  #0057D9;
+    --azul-claro:  #E8F0FB;
+    --azul-hover:  #D0E3FF;
+    --branco:      #FFFFFF;
+    --cinza-claro: #F4F4F4;
+    --cinza-linha: #E0E0E0;
+    --cinza-med:   #5A5A5A;
+    --cinza-esc:   #1A1A1A;
+    --texto:       #2C2C2C;
+    --verde:       #2E7D32;
+    --verde-claro: #E8F5E9;
+    --erro:        #C62828;
+    --erro-claro:  #FFEBEE;
+    --radius:      6px;
+    --sombra:      0 2px 12px rgba(0,71,187,0.09);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    color: var(--texto);
+    background: var(--cinza-claro);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER LOGO ── */
+  .header-logo {
+    background: var(--branco);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--cinza-linha);
+  }
+  .logo-wrap {
+    display: flex; align-items: center;
+    gap: 14px; text-decoration: none;
+  }
+  .logo-firjan {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 36px;
+    color: var(--azul-esc); letter-spacing: -.02em; line-height: 1;
+  }
+  .logo-linhas { display: flex; flex-direction: column; gap: 4px; }
+  .logo-linhas span {
+    display: block; height: 4px;
+    border-radius: 2px; background: var(--azul);
+  }
+  .logo-linhas span:nth-child(1) { width: 32px; }
+  .logo-linhas span:nth-child(2) { width: 24px; }
+  .logo-linhas span:nth-child(3) { width: 16px; }
+  .logo-sub {
+    display: flex; flex-direction: column; line-height: 1.2;
+    padding-left: 14px;
+    border-left: 2px solid var(--cinza-linha);
+    margin-left: 4px;
+  }
+  .logo-sub span:first-child {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: var(--azul-esc); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .logo-sub span:last-child {
+    font-size: 11px; color: var(--cinza-med); font-weight: 500;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--azul); height: 64px;
+    display: flex; align-items: center;
+    padding: 0 40px;
+    box-shadow: 0 3px 16px rgba(0,48,135,.25);
+  }
+  .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600; font-size: 15px;
+    letter-spacing: .05em; text-transform: uppercase;
+    color: rgba(255,255,255,.85); text-decoration: none;
+    padding: 10px 18px; border-radius: var(--radius);
+    transition: background .2s, color .2s; white-space: nowrap;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,.12); color: var(--branco); }
+  .nav-links a.active { background: rgba(255,255,255,.18); color: var(--branco); }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb {
+    background: var(--branco);
+    border-bottom: 1px solid var(--cinza-linha);
+    padding: 12px 40px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--cinza-med);
+  }
+  .breadcrumb a { color: var(--azul); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--cinza-linha); font-size: 16px; }
+  .breadcrumb-current { color: var(--cinza-esc); font-weight: 500; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    background: var(--azul-esc);
+    padding: 36px 40px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .page-header-pattern {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      -55deg, transparent, transparent 36px,
+      rgba(255,255,255,.03) 36px, rgba(255,255,255,.03) 37px
+    );
+  }
+  .page-header-content { position: relative; }
+  .page-header-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(255,255,255,.5); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .page-header-eyebrow::before {
+    content: ''; display: block;
+    width: 20px; height: 2px;
+    background: rgba(255,255,255,.3);
+  }
+  .page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 32px;
+    color: var(--branco); line-height: 1.1;
+  }
+  .page-header p {
+    font-size: 14px; color: rgba(255,255,255,.6);
+    margin-top: 6px; font-weight: 300;
+  }
+
+  /* ── SELETOR DE FORMULÁRIO (MECANISMO DO COMPONENTE SWITCH) ── */
+  .switcher-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 24px auto 0;
+    padding: 0 40px;
+  }
+  .form-switcher {
+    display: inline-flex;
+    background: #E0E0E0;
+    padding: 4px;
+    border-radius: 30px;
+    gap: 4px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .switcher-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 8px 24px;
+    border-radius: 25px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--cinza-med);
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .switcher-btn.active {
+    background: var(--branco);
+    color: var(--azul-esc);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  /* ── LAYOUT PRINCIPAL CENTRALIZADO ── */
+  .main-wrapper {
+    max-width: 750px; 
+    margin: 16px auto 36px;
+    padding: 0 40px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .form-main { width: 100%; }
+
+  /* ── CARD DO FORMULÁRIO ── */
+  .form-card {
+    background: var(--branco);
+    border-radius: var(--radius);
+    border: 1px solid var(--cinza-linha);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--cinza-linha);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--branco);
+  }
+  .card-header-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--azul-claro);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 17px;
+    color: var(--cinza-esc); letter-spacing: .02em;
+  }
+  .card-header p {
+    font-size: 12px; color: var(--cinza-med); margin-top: 2px;
+  }
+  .card-body { padding: 28px; }
+
+  /* ── GRID DE CAMPOS ── */
+  .fields-grid { display: grid; gap: 20px; }
+  .fields-grid-2 { grid-template-columns: 1fr 1fr; }
+  .field-full { grid-column: 1 / -1; }
+
+  /* ── CAMPO ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12.5px; font-weight: 600;
+    color: var(--cinza-esc); letter-spacing: .02em;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .field label .required { color: var(--azul); font-size: 14px; line-height: 1; }
+  
+  .field input,
+  .field select {
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px; color: var(--texto);
+    background: var(--branco);
+    border: 1.5px solid var(--cinza-linha);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    width: 100%;
+  }
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(0,71,187,.1);
+  }
+  .field input::placeholder { color: #BBBCBE; }
+  
+  /* Estilização para o select de Níveis de Acesso */
+  .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235A5A5A' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  
+  .field-hint { font-size: 11.5px; color: var(--cinza-med); margin-top: -2px; }
+
+  /* ── BOTÕES DE RÁDIO CUSTOMIZADOS PARA SITCAD ── */
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2px;
+  }
+  .radio-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--cinza-claro);
+    border: 1.5px solid var(--cinza-linha);
+    border-radius: var(--radius);
+    padding: 9px 16px;
+    cursor: pointer;
+    font-size: 13.5px; font-weight: 500;
+    color: var(--cinza-esc);
+    user-select: none;
+    transition: border-color .2s, background .2s;
+  }
+  .radio-item input { display: none; }
+  .radio-item:hover { border-color: var(--azul); background: var(--azul-claro); }
+  .radio-item.selected {
+    border-color: var(--azul);
+    background: var(--azul-claro);
+    color: var(--azul-esc);
+  }
+  .radio-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--cinza-linha);
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s;
+  }
+  .radio-item.selected .radio-dot {
+    border-color: var(--azul);
+    background: var(--azul);
+    box-shadow: inset 0 0 0 3px var(--branco);
+  }
+
+  /* ── ALERT ── */
+  .alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 18px; border-radius: var(--radius);
+    border: 1px solid; margin-bottom: 20px;
+    font-size: 13.5px; line-height: 1.5;
+  }
+  .alert-info { background: var(--azul-claro); border-color: #90B4F0; color: var(--azul-esc); }
+  .alert svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* CONTAINER DAS AÇÕES */
+  .actions-container {
+    display: flex; gap: 12px; justify-content: center; align-items: center; margin: 24px auto 0; width: 100%;
+  }
+
+  /* BOTÕES ESTILIZADOS */
+  .acao-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--cinza-linha);
+    background: var(--cinza-claro);
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--cinza-esc);
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+    text-decoration: none;
+  }
+  .acao-btn:hover { border-color: var(--azul); background: var(--azul-claro); color: var(--azul-esc); }
+
+  .btn-cancelar {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: transparent; color: var(--cinza-med);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 13px;
+    letter-spacing: .06em; text-transform: uppercase;
+    padding: 10px 20px; border-radius: var(--radius);
+    text-decoration: none;
+    border: 1.5px solid var(--cinza-linha);
+    cursor: pointer; transition: border-color .2s, color .2s;
+  }
+  .btn-cancelar:hover { border-color: var(--cinza-med); color: var(--cinza-esc); }
+
+  .btn-salvar {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--azul); color: var(--branco);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 13px;
+    letter-spacing: .06em; text-transform: uppercase;
+    padding: 12px 28px; border-radius: var(--radius);
+    border: none; cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+  .btn-salvar:hover { background: var(--azul-esc); transform: translateY(-1px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--azul-esc);
+    color: rgba(255,255,255,.45);
+    padding: 24px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px;
+    margin-top: auto;
+  }
+
+  /* ── ANIMAÇÃO ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .main-wrapper { animation: fadeUp .5s ease both; }
+
+  /* ── RESPONSIVO ── */
+  @media (max-width: 750px) {
+    .switcher-wrapper { padding: 0 16px; }
+    .main-wrapper { padding: 0 16px 40px; }
+    .fields-grid-2 { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .page-header, .breadcrumb, .header-logo { padding-left: 16px; padding-right: 16px; }
+    nav { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-logo">
+  <a href="biblioteca_firjan.html" class="logo-wrap">
+    <div class="logo-firjan">Firjan</div>
+    <div class="logo-linhas">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="logo-sub">
+      <span>SGB-Firjan/SENAI</span>
+      <span id="headerSubText">Sistema de Gestão de Usuários</span>
+    </div>
+  </a>
+</div>
+
+<nav>
+  <div class="nav-links">
+    <a href="biblioteca_firjan.php">Início</a>
+    <a href="#">Eixos</a>
+    <a href="#">Eventos</a>
+    <a href="#">Cinebiblioteca</a>
+    <a href="#" class="active">Usuários</a>    
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="biblioteca_firjan.html">Início</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="#">Usuários</a>
+  <span class="breadcrumb-sep">›</span>
+  <span class="breadcrumb-current" id="breadCurrent">Cadastrar Novo Usuário</span>
+</div>
+
+<div class="page-header">
+  <div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-header-eyebrow" id="pageEyebrow">Gestão de Usuários</div>
+    <h1 id="pageTitle">Cadastrar Novo Usuário</h1>
+    <p id="pageDescription">Insira as informações do novo aluno ou colaborador para liberar o acesso ao sistema da biblioteca.</p>
+  </div>  
+</div>
+
+<div class="switcher-wrapper">
+  <div class="form-switcher">
+    <button type="button" class="switcher-btn active" id="btnSwitchUsuario" onclick="alternarFormulario('usuario')">
+      Novo Usuário
+    </button>
+    <button type="button" class="switcher-btn" id="btnSwitchFuncionario" onclick="alternarFormulario('funcionario')">
+      Novo Funcionário
+    </button>
+  </div>
+</div>
+
+<div class="main-wrapper">
+
+  <div action="salvar_evento.php" method="POST" class="form-main" style="display: contents;">
+
+    <div class="alert alert-info">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>Todos os campos marcados com <strong>*</strong> são de preenchimento obrigatório para a ativação do cadastro.</span>
+    </div>
+
+    <div id="containerUsuario">
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg width="18" height="18" fill="none" stroke="#0047BB" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="card-header-text">
+            <h2>Informações Pessoais e Institucionais</h2>
+            <p>Identificação do usuário no ecossistema SENAI</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <form id="formUsuario" onsubmit="event.preventDefault(); cadastrarUsuario();">
+            <div class="fields-grid">
+              
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="nome">Nome <span class="required">*</span></label>
+                  <input type="text" id="nome" name="nome" placeholder="Ex: João">
+                </div>
+                <div class="field">
+                  <label for="sobrenome">Sobrenome <span class="required">*</span></label>
+                  <input type="text" id="sobrenome" name="sobrenome" placeholder="Ex: Silva Carlos">
+                </div>
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="email">E-mail <span class="required">*</span></label>
+                  <input type="email" id="email" name="email" placeholder="Ex: joao.silva@firjan.com.br">
+                </div>
+                
+                <div class="field">
+                  <label for="senha">Digite uma senha<span class="required">*</span></label>
+                  <input type="password" id="senha" name="senha">                  
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <div class="actions-container">
+        <button type="button" class="acao-btn" onclick="limparFormulario()" style="width: auto; padding: 6px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 .49-3.8"/>
+          </svg>
+          Limpar Formulário
+        </button>          
+        
+        <a href="biblioteca_firjan.html" class="btn-cancelar">Cancelar</a>
+        
+        <button type="button" class="btn-salvar" onclick="cadastrarUsuario()" style="display: flex; align-items: center; gap: 6px;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="8.5" cy="7" r="4"/>
+            <line x1="20" y1="8" x2="20" y2="14"/>
+            <line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+          Cadastrar Usuário
+        </button>
+      </div>
+    </div>
+
+    <div id="containerFuncionario" style="display: none;">
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg width="18" height="18" fill="none" stroke="#0047BB" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="card-header-text">
+            <h2>Informações de Credenciais e Segurança</h2>
+            <p>Cadastro completo de funcionários e níveis operacionais (LGPD)</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <form id="formFuncionario" onsubmit="event.preventDefault(); cadastrarFuncionario();">
+            <div class="fields-grid">
+              
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="funcNome">Nome <span class="required">*</span></label>
+                  <input type="text" id="funcNome" name="nome" placeholder="Ex: Carlos">
+                </div>
+                <div class="field">
+                  <label for="funcSobrenome">Sobrenome <span class="required">*</span></label>
+                  <input type="text" id="funcSobrenome" name="sobrenome" placeholder="Ex: Ramos de Oliveira">
+                </div>
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="funcCpf">CPF <span class="required">*</span></label>
+                  <input type="text" id="funcCpf" name="cpf" placeholder="000.000.000-00">
+                </div>
+                <div class="field">
+                  <label for="funcEmail">E-mail Corporativo <span class="required">*</span></label>
+                  <input type="email" id="funcEmail" name="email" placeholder="Ex: carlos.oliveira@firjan.com.br">
+                </div>
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="funcMatricula">Matrícula <span class="required">*</span></label>
+                  <input type="text" id="funcMatricula" name="matricula" placeholder="Ex: F948291">
+                </div>
+                <div class="field">
+                  <label for="funcCargo">Cargo Designado <span class="required">*</span></label>
+                  <input type="text" id="funcCargo" name="cargo" placeholder="Ex: Assistente de Biblioteca">
+                </div>
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="field">
+                  <label for="funcNivel">Nível de Acesso <span class="required">*</span></label>
+                  <select id="funcNivel" name="nivel_acesso">
+                    <option value="Administrador" selected>Administrador (Gestor do Sistema)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="funcSenha">Senha<span class="required">*</span></label>
+                  <input type="password" id="funcSenha" name="senha" placeholder="Mínimo 8 caracteres">
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label>Situação do Cadastro <span class="required">*</span></label>
+                <div class="radio-group" id="sitcadGroup">
+                  <label class="radio-item selected" onclick="selecionarRadio(this, 'Ativo')">
+                    <input type="radio" name="sitcad" value="1" checked>
+                    <div class="radio-dot"></div> Ativo (Acesso Liberado)
+                  </label>
+                  <label class="radio-item" onclick="selecionarRadio(this, 'Inativo')">
+                    <input type="radio" name="sitcad" value="0">
+                    <div class="radio-dot"></div> Inativo (Acesso Revogado)
+                  </label>
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <div class="actions-container">
+        <button type="button" class="acao-btn" onclick="limparFormularioFuncionario()" style="width: auto; padding: 6px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 .49-3.8"/>
+          </svg>
+          Limpar Formulário
+        </button>          
+        
+        <a href="biblioteca_firjan.html" class="btn-cancelar">Cancelar</a>
+        
+        <button type="button" class="btn-salvar" onclick="cadastrarFuncionario()" style="display: flex; align-items: center; gap: 6px;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="8.5" cy="7" r="4"/>
+            <line x1="20" y1="8" x2="20" y2="14"/>
+            <line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+          Cadastrar Funcionário
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>© 2026 Firjan SENAI — Biblioteca SAPUCAÍ. Todos os direitos reservados.</span>
+</footer>
+
+<script>
+  // Variável para armazenar o valor selecionado do rádio (sitcad)
+  let situacaoCadastroSelecionada = "Ativo";
+
+  // Controla o alternador de telas (Mecanismo solicitado pelo anexo)
+  function alternarFormulario(tipo) {
+    const containerUsuario = document.getElementById('containerUsuario');
+    const containerFuncionario = document.getElementById('containerFuncionario');
+    const btnUsuario = document.getElementById('btnSwitchUsuario');
+    const btnFuncionario = document.getElementById('btnSwitchFuncionario');
+    
+    const headerSubText = document.getElementById('headerSubText');
+    const breadCurrent = document.getElementById('breadCurrent');
+    const pageEyebrow = document.getElementById('pageEyebrow');
+    const pageTitle = document.getElementById('pageTitle');
+    const pageDescription = document.getElementById('pageDescription');
+
+    if (tipo === 'usuario') {
+      containerUsuario.style.display = 'block';
+      containerFuncionario.style.display = 'none';
+      btnUsuario.classList.add('active');
+      btnFuncionario.classList.remove('active');
+      
+      headerSubText.innerText = "Sistema de Gestão de Usuários";
+      breadCurrent.innerText = "Cadastrar Novo Usuário";
+      pageEyebrow.innerText = "Gestão de Usuários";
+      pageTitle.innerText = "Cadastrar Novo Usuário";
+      pageDescription.innerText = "Insira as informações do novo aluno ou colaborador para liberar o acesso ao sistema da biblioteca.";
+    } else {
+      containerUsuario.style.display = 'none';
+      containerFuncionario.style.display = 'block';
+      btnUsuario.classList.remove('active');
+      btnFuncionario.classList.add('active');
+      
+      headerSubText.innerText = "Sistema de Gestão de Funcionários";
+      breadCurrent.innerText = "Cadastrar Novo Funcionário";
+      pageEyebrow.innerText = "Gestão de Funcionários";
+      pageTitle.innerText = "Cadastrar Novo Funcionário";
+      pageDescription.innerText = "Insira as informações profissionais e defina as permissões operacionais do colaborador no sistema.";
+    }
+  }
+
+  // Manipulador personalizado para os botões de rádio customizados da Situação
+  function selecionarRadio(elemento, valor) {
+    const parent = elemento.parentElement;
+    parent.querySelectorAll('.radio-item').forEach(item => item.classList.remove('selected'));
+    elemento.classList.add('selected');
+    
+    const inputInterno = elemento.querySelector('input');
+    if(inputInterno) inputInterno.checked = true;
+    
+    situacaoCadastroSelecionada = valor;
+  }
+
+  // Lógica e Validações do Formulário de Usuário
+  function limparFormulario() {
+    document.getElementById('nome').value = '';
+    document.getElementById('sobrenome').value = '';
+    document.getElementById('email').value = '';    
+    document.getElementById('senha').value = '';
+  }
+
+  function cadastrarUsuario() {
+    const form = document.getElementById('formUsuario');
+    const nome = document.getElementById('nome').value;
+    const sobrenome = document.getElementById('sobrenome').value;
+    const email = document.getElementById('email').value;    
+    const senha = document.getElementById('senha').value;
+
+    if(!nome || !sobrenome || !email || !senha) {
+      alert('Por favor, preencha todos os campos obrigatórios do Usuário.');
+      return;
+    }
+
+    // Captura os dados do formulário automaticamente usando os atributos 'name'
+    const formData = new FormData(form);
+
+    // Envia para o arquivo PHP em segundo plano (AJAX)
+    fetch('cadastrarUsuario.php', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if(data.success) {
+        alert(data.message);
+        limparFormulario();
+      } else {
+        alert('Erro ao cadastrar: ' + data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Erro:', error);
+      alert('Ocorreu um erro ao conectar-se com o servidor.');
+    });
+  }
+
+  // Lógica e Validações do Formulário de Funcionário
+  function limparFormularioFuncionario() {
+    document.getElementById('funcNome').value = '';
+    document.getElementById('funcSobrenome').value = '';
+    document.getElementById('funcCpf').value = '';
+    document.getElementById('funcEmail').value = '';
+    document.getElementById('funcMatricula').value = '';
+    document.getElementById('funcCargo').value = '';
+    
+    // Mantém a opção de Administrador fixa ao limpar
+    document.getElementById('funcNivel').value = 'Administrador'; 
+    
+    document.getElementById('funcSenha').value = '';
+    
+    // Reseta o botão de rádio padrão para "Ativo"
+    const sitcadGroup = document.getElementById('sitcadGroup');
+    const primeiroRadio = sitcadGroup.querySelector('.radio-item');
+    selecionarRadio(primeiroRadio, 'Ativo');
+  }
+
+  function cadastrarFuncionario() {
+    const form = document.getElementById('formFuncionario');
+    const nome = document.getElementById('funcNome').value;
+    const sobrenome = document.getElementById('funcSobrenome').value;
+    const cpf = document.getElementById('funcCpf').value;
+    const email = document.getElementById('funcEmail').value;
+    const matricula = document.getElementById('funcMatricula').value;
+    const cargo = document.getElementById('funcCargo').value;
+    const nivel = document.getElementById('funcNivel').value;
+    const senha = document.getElementById('funcSenha').value;
+    const sitcad = document.getElementById('sitcadGroup').value;
+
+    if(!nome || !sobrenome || !cpf || !email || !matricula || !cargo || !nivel || !senha) {
+      alert('Por favor, preencha todos os campos obrigatórios do Funcionário.');
+      return;
+    }
+
+    const formData = new FormData(form);
+
+    // Envia para o arquivo PHP correspondente
+    fetch('cadastrarFuncionario.php', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if(data.success) {
+        alert(data.message);
+        limparFormularioFuncionario();
+      } else {
+        alert('Erro ao cadastrar: ' + data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Erro:', error);
+      alert('Ocorreu um erro ao conectar-se com o servidor.');
+    });
+  }
+</script>
+</body>
+</html>
